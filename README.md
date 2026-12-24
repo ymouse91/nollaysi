@@ -19,3 +19,9 @@ Valitse Moninpeli → Pelaa tekoälyä vastaan. Aino rakentaa oman lautansa samo
 Tarvitset oman yhteensopivan Nollaysi-palvelimen. Valitse Moninpeli ja anna palvelimen osoite. Selain avaa sen erikseen. Palvelin ja sen tiedostot eivät sisälly tähän julkaisuun.
 
 Pelin päätyttyä voit avata Ainon laudan tuloksista ja vaihtaa omaan lautaan nuolilla tai nimivalikosta. Kerrosvalitsin näyttää kunkin tason palat ja pisteet.
+
+### Yhteyskatko verkkopelissä
+
+Versiosta 1.6 alkaen pelipalvelin näyttää poissaolon 20 sekunnin jälkeen. Jos pelin vetäjä on poissa, vetovastuu siirtyy toiselle aktiiviselle ihmispelaajalle. Minuutin kuluttua alkaa lähtölaskenta. Kahden minuutin kohdalla tekoäly jatkaa poissaolevan pelaajan laudalla. Kun kaikki ihmiset ovat poissa, peli odottaa. Palvelin sulkee huoneen kolmen tunnin käyttämättömyyden jälkeen.
+
+Avaa sama peliosoite samalla laitteella ja selaimella. Saat laudan automaattisesti takaisin. Jo tehdyt siirrot jäävät voimaan. Poistu pelistä poistaa pelaajan huoneesta heti.
