@@ -17,3 +17,5 @@ Valitse Moninpeli → Pelaa tekoälyä vastaan. Aino rakentaa oman lautansa samo
 ## Moninpeli verkossa
 
 Tarvitset oman yhteensopivan Nollaysi-palvelimen. Valitse Moninpeli ja anna palvelimen osoite. Selain avaa sen erikseen. Palvelin ja sen tiedostot eivät sisälly tähän julkaisuun.
+
+Pelin päätyttyä voit avata Ainon laudan tuloksista ja vaihtaa omaan lautaan nuolilla tai nimivalikosta. Kerrosvalitsin näyttää kunkin tason palat ja pisteet.

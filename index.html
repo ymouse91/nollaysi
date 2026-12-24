@@ -1,4 +1,4 @@
-<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101523"><meta name="apple-mobile-web-app-title" content="Nollaysi"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><title>Nollaysi v1.4</title>
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101523"><meta name="apple-mobile-web-app-title" content="Nollaysi"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><title>Nollaysi v1.5</title>
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="180.png"><link rel="icon" href="192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 35%,#1d2841,transparent 65%),#101523;color:#f5f7ff;font:16px system-ui,sans-serif;min-height:100vh;padding: max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));user-select:none}main{max-width:980px;margin:auto}header,.row,section,nav,.stats{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{border-bottom:1px solid #ffffff19;padding:10px 0 23px;margin-bottom:32px}h1{font-size:30px;letter-spacing:-1.5px;display:flex;align-items:center;gap:9px;margin:0}svg{vertical-align:middle}button{font:inherit;font-weight:650;color:inherit;background:#283248;border:1px solid #ffffff14;border-radius:13px;cursor:pointer;min-height:46px;touch-action:manipulation;padding:0 12px}button:hover{filter:brightness(1.16)}button:disabled{opacity:.42;cursor:default}button:active{transform:translateY(1px)}.stats{gap:36px}.stats div{font-weight:750;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}small,label{display:block;color:#aab8d2;font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:1.4px}.mint{color:#69f1ce}section{gap:36px}article{flex:1;min-width:0}canvas{display:block;width:100%;touch-action:none}#board{border-radius:4%;box-shadow:0 18px 40px #06091050;cursor:crosshair}aside{width:326px}#cards{display:flex;gap:9px;margin:16px 0}#cards button{flex:1;min-width:0;position:relative;padding:6px;border:2px solid transparent;background:#212b40}#cards .chosen{border-color:#69f1ce;background:#233b46}#cards span{font-size:13px;color:#d4deef;display:block;margin:4px}nav button{flex:auto;font-size:14px;padding:0 6px}#hint{width:100%;background:#69f1ce;color:#0a302d;font-size:18px;height:54px}#info{font-size:15px;line-height:1.4;min-height:65px;display:flex;align-items:center;color:#c3cee2}.legend{border-top:1px solid #ffffff19;margin-top:26px;padding-top:18px;line-height:1.9;font-size:14px;color:#bac7df}.gold{color:#ffcf64}dialog{border:1px solid #435069;border-radius:22px;background:#1a253a;color:white;max-width:min(420px,94vw);padding:24px;line-height:1.5}dialog::backdrop{background:#070b17c9}h2{margin:0}dialog p{color:#d2dcee}dialog button{margin:4px}#help{border-radius:50%;width:46px;font-size:21px}
@@ -78,10 +78,20 @@
 #online #begin:disabled{opacity:.68}
 @media(max-height:550px){#invite{float:right;width:115px;margin:0 0 6px 8px}#roster{clear:both}}
 @media(max-width:550px){#bestBox{display:none}#network{min-width:76px}}@media(min-width:551px) and (max-width:740px){.stats{gap:12px}h1{font-size:21px}}
-#mode{background:#69f1ce;color:#101523}#online h3{margin:12px 0 0}#online p{margin:8px 0 12px}#online hr{margin:12px 0}</style>
-<main><header><h1><i></i>Nollaysi<span class="version">v1.4</span></h1><div class="stats"><div><small>Vuoro</small><b id="turn"></b></div><div class="mint"><small>Pisteet</small><b id="score"></b></div><div id="bestBox"><small>Ennätys</small><b id="best"></b></div></div><button id="network">Moninpeli</button><button id="help" aria-label="Ohjeet">?</button></header>
+#mode{background:#69f1ce;color:#101523}#online h3{margin:12px 0 0}#online p{margin:8px 0 12px}#online hr{margin:12px 0}#review:not([hidden]){display:flex;align-items:center;gap:8px;margin-bottom:8px}
+#review button{width:45px;padding:0;min-height:42px}
+#chooseBoard{appearance:none;-webkit-appearance:none;background-image:none;text-align:center;min-width:0;flex:1;background:#183c40;color:#82ffe0;font:bold 16px system-ui;border:1px solid #69f1ce;border-radius:12px;padding:0 6px;height:42px}
+.reviewing nav,.reviewing #moves,.reviewing .legend{display:none}
+.reviewing #piece>div:first-child{min-width:0;margin-right:6px}
+.reviewing #piece .num{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reviewing #badge{font-size:13px}
+#viewAI{background:#69f1ce;color:#101523}
+.player span{overflow-wrap:anywhere;min-width:0}
+@media(orientation:landscape) and (max-height:550px){#review:not([hidden]){margin-bottom:3px}#review button{min-height:36px}#chooseBoard{height:36px}}
+</style>
+<main><header><h1><i></i>Nollaysi<span class="version">v1.5</span></h1><div class="stats"><div><small>Vuoro</small><b id="turn"></b></div><div class="mint"><small>Pisteet</small><b id="score"></b></div><div id="bestBox"><small>Ennätys</small><b id="best"></b></div></div><button id="network">Moninpeli</button><button id="help" aria-label="Ohjeet">?</button></header>
 <section><article><canvas id="board" width="1200" height="1200" aria-label="Pelilauta"></canvas></article>
-<aside><div id="layers" role="group" aria-label="Korosta kerrosta"></div><div id="piece"><div><small>Nostettu</small><div class="num" id="num"></div><div id="badge"></div></div><canvas id="current" width="280" height="280"></canvas><div><button id="settings">Asetukset</button></div></div>
+<aside><div id="review" hidden><button id="prevBoard" aria-label="Edellinen lauta">←</button><select id="chooseBoard" aria-label="Pelaajan lauta"></select><button id="nextBoard" aria-label="Seuraava lauta">→</button></div><div id="layers" role="group" aria-label="Korosta kerrosta"></div><div id="piece"><div><small>Nostettu</small><div class="num" id="num"></div><div id="badge"></div></div><canvas id="current" width="280" height="280"></canvas><div><button id="settings">Asetukset</button></div></div>
 <nav><button id="rotate">↻ Kierrä</button><button id="tip">Vihje</button><button id="clear">Peru valinta</button></nav>
 <div id="moves"><button>←</button><button>↑</button><button>↓</button><button>→</button></div>
 <div role="status" id="info"></div><button id="hint"></button>
@@ -162,16 +172,58 @@ function fresh(duel=!!game?.ai){
  for(let i=19;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
  game={deck,moves:[]};if(duel)game.ai=[];start();save()
 }
-function start(){
- grid=new Map;level=-1;total=0;rot=0;pos=null;cut=null;drag=null
- game.moves.forEach((m,i)=>{
- for(let [u,v] of shape(m.n,m.r))grid.set(id(m.x+u,m.y+v),{i,h:m.h})
- level=Math.max(level,m.h);total+=m.n*m.h
+let boards=[],boardIndex=0,displayMoves=[]
+function indexBoard(moves){
+ displayMoves=moves
+ grid=new Map;level=-1
+ moves.forEach((m,i)=>{
+  for(let [u,v] of shape(m.n,m.r))grid.set(id(m.x+u,m.y+v),{i,h:m.h})
+  level=Math.max(level,m.h)
  })
+}
+function showBoard(i){
+ if(!boards.length)return
+ D.close();panel.close()
+ boardIndex=(i+boards.length)%boards.length
+ indexBoard(boards[boardIndex].moves)
+ cut=null
+ fit();draw()
+}
+$('prevBoard').onclick=()=>showBoard(boardIndex-1)
+$('nextBoard').onclick=()=>showBoard(boardIndex+1)
+$('chooseBoard').onchange=e=>showBoard(+e.target.value)
+function reviewUI(){
+ const active=boards.length>0
+ $('review').hidden=!active
+ document.querySelector('aside').classList.toggle('reviewing',active)
+ if(!active)return
+ const selected=boards[boardIndex]
+ $('chooseBoard').value=String(boardIndex)
+ $('num').textContent=selected.name
+ $('badge').textContent='Lauta '+(boardIndex+1)+' / '+boards.length+' · '+selected.score+' p'
+ B.setAttribute('aria-label','Pelilauta · '+selected.name)
+ if(cut===null)$('info').textContent='Valitse kerros tai selaa lautoja nuolilla.'
+ else $('hint').textContent='Näytä kaikki kerrokset'
+}
+function prepareReview(){
+ boards=[]
+ B.setAttribute('aria-label','Pelilauta')
+ boardIndex=0
+ if(done){
+  if(game.ai?.length===20)boards=[{name:'Sinä',score:total,moves:game.moves},{name:'Aino',score:aiPoints(),moves:game.ai}]
+ }
+ $('chooseBoard').replaceChildren(...boards.map((b,i)=>new Option(b.name+' · '+b.score+' p ▾',i)))
+ if(boards.length)indexBoard(boards[boardIndex].moves)
+}
+
+function start(){
+ rot=0;pos=null;cut=null;drag=null
+ indexBoard(game.moves)
+ total=game.moves.reduce((sum,m)=>sum+m.n*m.h,0)
  done=game.moves.length===20;n=game.deck[game.moves.length]
  if(done)record=Math.max(total,record)
  else if(!game.moves.length&&n!=null)pos={x:-1,y:-2}
- fit();draw()
+ prepareReview();fit();draw()
 }
 function fit(){
  let a=[...grid.keys()].map(k=>k.split(',').map(Number))
@@ -258,13 +310,13 @@ base.width=base.height=B.width
 let cached=''
 function background(){
  let {x,y,s,size}=view,c=base.getContext('2d')
- let code=JSON.stringify([game.moves,view,cut,labels])
+ let code=JSON.stringify([displayMoves,view,cut,labels])
  if(code===cached)return
  cached=code
  c.fillStyle='#0b1120';c.fillRect(0,0,1200,1200)
  c.fillStyle='#202b41'
  for(let i=0;i<size;i++)for(let j=0;j<size;j++){c.beginPath();c.roundRect(i*s+1.5,j*s+1.5,s-3,s-3,s*.12);c.fill()}
- let sorted=game.moves.map((m,i)=>({...m,i})).sort((a,b)=>a.h-b.h)
+ let sorted=displayMoves.map((m,i)=>({...m,i})).sort((a,b)=>a.h-b.h)
  function paint(m){tile(c,m.n,m.r,(m.x-x)*s,(m.y-y)*s,s,false,m.h)}
  for(let m of sorted)paint(m)
  if(cut!==null){
@@ -293,10 +345,11 @@ function draw(){
  $('num').textContent=done?'Valmis':n;$('badge').textContent=done?'20 palaa':'Jäljellä '+(19-game.moves.length)
  if(game.ai)$('badge').textContent='Aino '+aiPoints()+' p'
  selector()
- $('info').textContent=cut!==null?'Kerros '+cut+' · '+game.moves.filter(m=>m.h===cut).length+' palaa · '+game.moves.filter(m=>m.h===cut).reduce((a,m)=>a+cut*m.n,0)+' p':done?(game.ai?outcome()+' · '+total+' – '+aiPoints():'Lopputulos on '+total+' pistettä.'):preview?preview.error||'Taso '+preview.h+'   ·   '+n+' × '+preview.h+' = '+(n*preview.h)+' p':'Napauta lautaa tai vedä pala paikalleen.'
+ $('info').textContent=cut!==null?'Kerros '+cut+' · '+displayMoves.filter(m=>m.h===cut).length+' palaa · '+displayMoves.filter(m=>m.h===cut).reduce((a,m)=>a+cut*m.n,0)+' p':done?(game.ai?outcome()+' · '+total+' – '+aiPoints():'Lopputulos on '+total+' pistettä.'):preview?preview.error||'Taso '+preview.h+'   ·   '+n+' × '+preview.h+' = '+(n*preview.h)+' p':'Napauta lautaa tai vedä pala paikalleen.'
  $('hint').textContent=cut!==null?'Palaa peliin':done?'Uusi peli':'Aseta pala'
  $('hint').disabled=cut===null&&!done&&(!preview||!!preview.error)
  document.querySelectorAll('nav button,#moves button').forEach(b=>b.disabled=done||cut!==null)
+ reviewUI()
 
 }
 function aim(e){
@@ -320,7 +373,11 @@ $('hint').onclick=()=>{
  if(!preview||preview.error)return
  if(game.ai)game.ai.push(planBot(game.ai,n))
  game.moves.push(preview);start();save()
- if(done&&game.ai)return dialogue(outcome(),'<p>Sinä <b>'+total+' p</b> · Aino <b>'+aiPoints()+' p</b></p><p>Kaikki 20 palaa on asetettu.</p>')
+ if(done&&game.ai){dialogue(outcome(),'<p>Sinä <b>'+total+' p</b> · Aino <b>'+aiPoints()+' p</b></p><p>Kaikki 20 palaa on asetettu.</p><button id="viewAI">Näytä Ainon lauta</button>')
+  $('viewAI').onclick=()=>showBoard(1)
+  $('close').textContent='Oma lauta'
+  return
+ }
  if(done)dialogue(total+' pistettä','<p>'+(total>=100?'Erinomainen tulos! ':'')+'Kaikki 20 palaa on asetettu.</p>'+Array.from({length:level+1},(_,h)=>'<p>Taso '+h+' · '+game.moves.filter(m=>m.h===h).reduce((a,m)=>a+h*m.n,0)+' p</p>').join(''))
 }
 function dialogue(title,body){
@@ -334,6 +391,9 @@ $('help').onclick=()=>{
  D.querySelectorAll('canvas').forEach((c,i)=>mini(c,i,0))
 }
 window.onkeydown=e=>{
+ if(!D.open&&!panel.open&&boards.length&&e.target.tagName!=='SELECT'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+  e.preventDefault();showBoard(boardIndex+(e.key==='ArrowRight'?1:-1));return
+ }
  if(panel.open||D.open||done||e.target.tagName==='BUTTON'&&e.key===' ')return
  let i=['ArrowLeft','ArrowUp','ArrowDown','ArrowRight'].indexOf(e.key)
  if(i>=0){e.preventDefault();$('moves').children[i].click()}
