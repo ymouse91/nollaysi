@@ -1,4 +1,4 @@
-<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101523"><meta name="apple-mobile-web-app-title" content="Nollaysi"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><title>Nollaysi v1.3</title>
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101523"><meta name="apple-mobile-web-app-title" content="Nollaysi"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><title>Nollaysi v1.4</title>
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="180.png"><link rel="icon" href="192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 35%,#1d2841,transparent 65%),#101523;color:#f5f7ff;font:16px system-ui,sans-serif;min-height:100vh;padding: max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));user-select:none}main{max-width:980px;margin:auto}header,.row,section,nav,.stats{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{border-bottom:1px solid #ffffff19;padding:10px 0 23px;margin-bottom:32px}h1{font-size:30px;letter-spacing:-1.5px;display:flex;align-items:center;gap:9px;margin:0}svg{vertical-align:middle}button{font:inherit;font-weight:650;color:inherit;background:#283248;border:1px solid #ffffff14;border-radius:13px;cursor:pointer;min-height:46px;touch-action:manipulation;padding:0 12px}button:hover{filter:brightness(1.16)}button:disabled{opacity:.42;cursor:default}button:active{transform:translateY(1px)}.stats{gap:36px}.stats div{font-weight:750;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}small,label{display:block;color:#aab8d2;font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:1.4px}.mint{color:#69f1ce}section{gap:36px}article{flex:1;min-width:0}canvas{display:block;width:100%;touch-action:none}#board{border-radius:4%;box-shadow:0 18px 40px #06091050;cursor:crosshair}aside{width:326px}#cards{display:flex;gap:9px;margin:16px 0}#cards button{flex:1;min-width:0;position:relative;padding:6px;border:2px solid transparent;background:#212b40}#cards .chosen{border-color:#69f1ce;background:#233b46}#cards span{font-size:13px;color:#d4deef;display:block;margin:4px}nav button{flex:auto;font-size:14px;padding:0 6px}#hint{width:100%;background:#69f1ce;color:#0a302d;font-size:18px;height:54px}#info{font-size:15px;line-height:1.4;min-height:65px;display:flex;align-items:center;color:#c3cee2}.legend{border-top:1px solid #ffffff19;margin-top:26px;padding-top:18px;line-height:1.9;font-size:14px;color:#bac7df}.gold{color:#ffcf64}dialog{border:1px solid #435069;border-radius:22px;background:#1a253a;color:white;max-width:min(420px,94vw);padding:24px;line-height:1.5}dialog::backdrop{background:#070b17c9}h2{margin:0}dialog p{color:#d2dcee}dialog button{margin:4px}#help{border-radius:50%;width:46px;font-size:21px}
@@ -78,8 +78,8 @@
 #online #begin:disabled{opacity:.68}
 @media(max-height:550px){#invite{float:right;width:115px;margin:0 0 6px 8px}#roster{clear:both}}
 @media(max-width:550px){#bestBox{display:none}#network{min-width:76px}}@media(min-width:551px) and (max-width:740px){.stats{gap:12px}h1{font-size:21px}}
-</style>
-<main><header><h1><i></i>Nollaysi<span class="version">v1.3</span></h1><div class="stats"><div><small>Vuoro</small><b id="turn"></b></div><div class="mint"><small>Pisteet</small><b id="score"></b></div><div id="bestBox"><small>Ennätys</small><b id="best"></b></div></div><button id="network">Moninpeli</button><button id="help" aria-label="Ohjeet">?</button></header>
+#mode{background:#69f1ce;color:#101523}#online h3{margin:12px 0 0}#online p{margin:8px 0 12px}#online hr{margin:12px 0}</style>
+<main><header><h1><i></i>Nollaysi<span class="version">v1.4</span></h1><div class="stats"><div><small>Vuoro</small><b id="turn"></b></div><div class="mint"><small>Pisteet</small><b id="score"></b></div><div id="bestBox"><small>Ennätys</small><b id="best"></b></div></div><button id="network">Moninpeli</button><button id="help" aria-label="Ohjeet">?</button></header>
 <section><article><canvas id="board" width="1200" height="1200" aria-label="Pelilauta"></canvas></article>
 <aside><div id="layers" role="group" aria-label="Korosta kerrosta"></div><div id="piece"><div><small>Nostettu</small><div class="num" id="num"></div><div id="badge"></div></div><canvas id="current" width="280" height="280"></canvas><div><button id="settings">Asetukset</button></div></div>
 <nav><button id="rotate">↻ Kierrä</button><button id="tip">Vihje</button><button id="clear">Peru valinta</button></nav>
@@ -99,11 +99,68 @@ function shape(n,r){
  let a=[];pieces[n].split('/').forEach((row,y)=>[...row].forEach((v,x)=>{if(v==='1')a.push([x,y])}))
  while(r--){let m=Math.max(...a.map(p=>p[1]));a=a.map(([x,y])=>[m-y,x])}return a
 }
-function save(){try{localStorage.setItem(key,JSON.stringify({game,record}))}catch{}}
-function fresh(){
+function planBot(moves,n){
+ const grid=new Map()
+ let level=-1
+ const xs=[],ys=[]
+ for(const [i,m] of moves.entries()){
+  level=Math.max(level,m.h)
+  for(const [u,v] of shape(m.n,m.r)){
+   let x=m.x+u,y=m.y+v
+   xs.push(x);ys.push(y);grid.set(id(x,y),{i,h:m.h})
+  }
+ }
+ if(!moves.length)return {x:-1,y:-2,r:0,n,h:0}
+ const l=Math.min(...xs),t=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys)
+ let best=-Infinity,choice
+ const directions=[[1,0],[0,1],[-1,0],[0,-1]]
+ for(let r=0;r<4;r++){
+  const cells=shape(n,r)
+  const edges=[]
+  for(let [a,b] of cells)for(let [u,v] of directions)
+   if(!cells.some(([i,j])=>i===a+u&&j===b+v))edges.push([a+u,b+v])
+  const width=Math.max(...cells.map(p=>p[0])),height=Math.max(...cells.map(p=>p[1]))
+  for(let x=l-width-1;x<=right+1;x++)for(let y=t-height-1;y<=bottom+1;y++){
+   let h=(grid.get(id(x+cells[0][0],y+cells[0][1]))?.h??-1)+1
+   let first=-1,two=false,valid=true
+   for(let [a,b] of cells){
+    const support=grid.get(id(x+a,y+b))
+    if((support?.h??-1)+1!==h){valid=false;break}
+    if(h){if(first===-1)first=support.i;else if(first!==support.i)two=true}
+   }
+   if(!valid||h&&!two)continue
+   let contact=0
+   for(let [a,b] of edges)if(grid.get(id(x+a,y+b))?.h>=h)contact++
+   if(h<=level&&!contact)continue
+   // Prefer high scores, long shared edges and a compact base.
+   const spanX=Math.max(right,x+width)-Math.min(l,x),spanY=Math.max(bottom,y+height)-Math.min(t,y)
+   const distance=Math.hypot(2*x+width-l-right,2*y+height-t-bottom)
+   const value=h*(n*3-3)+contact*2-(spanX+spanY)*.7-Math.abs(spanX-spanY)*.25-distance*.09+Math.random()*.1
+   if(value>best){best=value;choice={x,y,r,n,h}}
+  }
+ }
+ return choice
+}
+
+let soloGame=null,duelGame=null
+function save(){
+ if(game.ai)duelGame=game
+ else soloGame=game
+ try{localStorage.setItem(key,JSON.stringify({game:soloGame,duel:duelGame,mode:game.ai?'duel':'solo',record}))}catch{}
+}
+function aiPoints(){return game.ai.reduce((sum,m)=>sum+m.h*m.n,0)}
+function outcome(){return total===aiPoints()?'Tasapeli':total>aiPoints()?'Voitit!':'Aino voitti'}
+function switchMode(duel){
+ panel.close()
+ const previous=duel?duelGame:soloGame
+ if(previous?.moves.length===20)return fresh(duel)
+ if(previous){game=previous;start();save()}else fresh(duel)
+}
+
+function fresh(duel=!!game?.ai){
  let deck=Array.from({length:20},(_,i)=>i%10)
  for(let i=19;i>0;i--){let j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- game={deck,moves:[]};start();save()
+ game={deck,moves:[]};if(duel)game.ai=[];start();save()
 }
 function start(){
  grid=new Map;level=-1;total=0;rot=0;pos=null;cut=null;drag=null
@@ -234,8 +291,9 @@ function draw(){
  $('turn').textContent=Math.min(20,game.moves.length+1)+'/20';$('score').textContent=total;$('best').textContent=record
  $('piece').classList.toggle('finished',done)
  $('num').textContent=done?'Valmis':n;$('badge').textContent=done?'20 palaa':'Jäljellä '+(19-game.moves.length)
+ if(game.ai)$('badge').textContent='Aino '+aiPoints()+' p'
  selector()
- $('info').textContent=cut!==null?'Kerros '+cut+' · '+game.moves.filter(m=>m.h===cut).length+' palaa · '+game.moves.filter(m=>m.h===cut).reduce((a,m)=>a+cut*m.n,0)+' p':done?'Lopputulos on '+total+' pistettä.':preview?preview.error||'Taso '+preview.h+'   ·   '+n+' × '+preview.h+' = '+(n*preview.h)+' p':'Napauta lautaa tai vedä pala paikalleen.'
+ $('info').textContent=cut!==null?'Kerros '+cut+' · '+game.moves.filter(m=>m.h===cut).length+' palaa · '+game.moves.filter(m=>m.h===cut).reduce((a,m)=>a+cut*m.n,0)+' p':done?(game.ai?outcome()+' · '+total+' – '+aiPoints():'Lopputulos on '+total+' pistettä.'):preview?preview.error||'Taso '+preview.h+'   ·   '+n+' × '+preview.h+' = '+(n*preview.h)+' p':'Napauta lautaa tai vedä pala paikalleen.'
  $('hint').textContent=cut!==null?'Palaa peliin':done?'Uusi peli':'Aseta pala'
  $('hint').disabled=cut===null&&!done&&(!preview||!!preview.error)
  document.querySelectorAll('nav button,#moves button').forEach(b=>b.disabled=done||cut!==null)
@@ -260,7 +318,9 @@ $('hint').onclick=()=>{
  if(cut!==null){cut=null;draw();return}
  if(done)return fresh()
  if(!preview||preview.error)return
+ if(game.ai)game.ai.push(planBot(game.ai,n))
  game.moves.push(preview);start();save()
+ if(done&&game.ai)return dialogue(outcome(),'<p>Sinä <b>'+total+' p</b> · Aino <b>'+aiPoints()+' p</b></p><p>Kaikki 20 palaa on asetettu.</p>')
  if(done)dialogue(total+' pistettä','<p>'+(total>=100?'Erinomainen tulos! ':'')+'Kaikki 20 palaa on asetettu.</p>'+Array.from({length:level+1},(_,h)=>'<p>Taso '+h+' · '+game.moves.filter(m=>m.h===h).reduce((a,m)=>a+h*m.n,0)+' p</p>').join(''))
 }
 function dialogue(title,body){
@@ -268,7 +328,7 @@ function dialogue(title,body){
  $('close').onclick=()=>D.close();$('new').onclick=()=>{if(done||!game.moves.length||confirm('Hylätäänkö keskeneräinen peli?')){D.close();fresh()}};D.showModal();D.scrollTop=0
 }
 $('help').onclick=()=>{
- dialogue('Nollaysi · Yksinpeli','<label class="pref"><input type="checkbox" id="numbers">Näytä kerrosnumerot</label><p>Ennätys tällä laitteella on '+record+' pistettä.</p><p>Tavoittele ennätystä 20 vuorossa. Pakassa on kaksi jokaista numeroa. Voit kiertää nostettua palaa, mutta et kääntää sitä peilikuvaksi.</p><div id="all">'+ '<canvas width="180" height="180"></canvas>'.repeat(10)+'</div><p>Ensimmäinen pala aloittaa pohjatason. Jokaisen seuraavan palan pitää koskettaa saman tason palaa vähintään yhden ruudun sivulla, paitsi jos se aloittaa uuden tason.</p><p>Ylempänä koko palan täytyy levätä vähintään kahdella eri palalla ilman aukkoja tai ylityksiä.</p><p>Pisteet = numero × taso. Pohjalla saat 0 pistettä. Esimerkiksi 8 tasolla 2 antaa 16 pistettä. 100 pistettä on erinomainen tulos.</p><p>Napauta lautaa ja säädä paikkaa nuolilla. Mintunvihreä reuna tarkoittaa sallittua siirtoa. Vihje ehdottaa korkeinta paikkaa. Vahvistettua siirtoa ei voi perua. Valitse kerros nähdäksesi myös peittyneet palat. Kaikki palauttaa keskeneräisen siirron. Pohjatason reunus on tumma, ensimmäisen valkoinen, toisen kultainen, kolmannen oranssi ja ylempien pinkki.</p><p>PC: nuolinäppäimet liikuttavat, R kiertää ja Enter vahvistaa. Peli tallentuu tähän selaimeen.</p><p>NMBR 9 · Peter Wichmann · ABACUSSPIELE 2017. Suomenkielinen lautapeli · Lautapelit.fi. Epävirallinen pelisovitus.</p>')
+ dialogue(game.ai?'Nollaysi · Aino':'Nollaysi · Yksinpeli','<label class="pref"><input type="checkbox" id="numbers">Näytä kerrosnumerot</label><p>Ennätys tällä laitteella on '+record+' pistettä.</p><p>Tavoittele ennätystä 20 vuorossa. Pakassa on kaksi jokaista numeroa. Voit kiertää nostettua palaa, mutta et kääntää sitä peilikuvaksi.</p><div id="all">'+ '<canvas width="180" height="180"></canvas>'.repeat(10)+'</div><p>Ensimmäinen pala aloittaa pohjatason. Jokaisen seuraavan palan pitää koskettaa saman tason palaa vähintään yhden ruudun sivulla, paitsi jos se aloittaa uuden tason.</p><p>Ylempänä koko palan täytyy levätä vähintään kahdella eri palalla ilman aukkoja tai ylityksiä.</p><p>Pisteet = numero × taso. Pohjalla saat 0 pistettä. Esimerkiksi 8 tasolla 2 antaa 16 pistettä. 100 pistettä on erinomainen tulos.</p><p>Napauta lautaa ja säädä paikkaa nuolilla. Mintunvihreä reuna tarkoittaa sallittua siirtoa. Vihje ehdottaa korkeinta paikkaa. Vahvistettua siirtoa ei voi perua. Valitse kerros nähdäksesi myös peittyneet palat. Kaikki palauttaa keskeneräisen siirron. Pohjatason reunus on tumma, ensimmäisen valkoinen, toisen kultainen, kolmannen oranssi ja ylempien pinkki.</p><p>PC: nuolinäppäimet liikuttavat, R kiertää ja Enter vahvistaa. Peli tallentuu tähän selaimeen.</p><p>NMBR 9 · Peter Wichmann · ABACUSSPIELE 2017. Suomenkielinen lautapeli · Lautapelit.fi. Epävirallinen pelisovitus.</p>')
  $('numbers').checked=labels
  $('numbers').onchange=e=>{labels=e.target.checked;try{localStorage.setItem('nollaysi-labels',labels?'1':'0')}catch{}draw()}
  D.querySelectorAll('canvas').forEach((c,i)=>mini(c,i,0))
@@ -281,8 +341,14 @@ window.onkeydown=e=>{
  if(e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();$('hint').click()}
 }
 const panel=$('online')
-panel.innerHTML='<h2>Moninpeli</h2><p>Avaa erillinen pelipalvelin. Käytä samaa osoitetta kuin muut pelaajat. Yksinpeli säilyy tällä laitteella.</p><label>Palvelimen osoite<input type="url" id="host" autocapitalize="off" autocomplete="off" placeholder="http://palvelin:48950"></label><p id="notice" role="status"></p><button id="join">Avaa palvelin</button><button id="cancel">Sulje</button>'
+panel.innerHTML='<h2>Moninpeli</h2><p id="modeText"></p><button id="mode"></button><hr><h3>Verkkopeli</h3><p>Käytä samaa palvelinta kuin muut pelaajat.</p><label>Palvelimen osoite<input type="url" id="host" autocapitalize="off" autocomplete="off" placeholder="http://palvelin:48950"></label><p id="notice" role="status"></p><button id="join">Avaa palvelin</button><button id="cancel">Sulje</button>'
+$('mode').onclick=()=>switchMode(!game.ai)
 $('network').onclick=()=>{
+ const other=game.ai?soloGame:duelGame
+ const resume=other&&other.moves.length>0&&other.moves.length<20
+ $('modeText').textContent=game.ai?'Pelaat tekoälyä vastaan. Voit vaihtaa yksinpeliin ja jatkaa tätä peliä myöhemmin.':'Aino pelaa samoilla numeroilla omalla laudallaan. Voit pelata ilman verkkoyhteyttä. Yksinpelisi säilyy.'
+ $('mode').textContent=game.ai?(resume?'Jatka yksinpeliä':'Palaa yksinpeliin'):(resume?'Jatka peliä Ainoa vastaan':'Pelaa tekoälyä vastaan')
+
  try{$('host').value=localStorage.getItem('nollaysi-server')||''}catch{}
  $('notice').textContent=''
  panel.showModal()
@@ -297,7 +363,7 @@ $('join').onclick=()=>{
   window.open(url.origin,'_blank','noopener,noreferrer')
  }catch{$('notice').textContent='Tarkista palvelimen osoite.'}
 }
-try{let data=JSON.parse(localStorage.getItem(key));game=data.game;record=data.record;start()}catch{fresh()}
+try{let data=JSON.parse(localStorage.getItem(key));soloGame=data.game;duelGame=data.duel;game=data.mode==='duel'?duelGame:soloGame;record=data.record;start()}catch{fresh()}
 if(location.protocol!=='file:'&&'serviceWorker'in navigator){
  const sw=navigator.serviceWorker
  let updating=!!sw.controller

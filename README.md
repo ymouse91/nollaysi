@@ -10,6 +10,10 @@ Avaa peli iPhonessa tai iPadissa Safarilla. Valitse Jaa-valikosta Lisää Koti-v
 
 Yksinpeli toimii ensimmäisen latauksen jälkeen myös ilman verkkoyhteyttä. Keskeneräinen peli ja ennätys tallentuvat selaimeen.
 
-## Moninpeli
+## Tekoälyvastustaja
+
+Valitse Moninpeli → Pelaa tekoälyä vastaan. Aino rakentaa oman lautansa samoilla 20 numerolla ja näkee vain nykyisen ja jo pelatut palat. Peli toimii ilman verkkoyhteyttä. Voit vaihtaa yksinpelin ja tekoälypelin välillä Moninpeli-valikosta. Molemmat pelit tallentuvat erikseen.
+
+## Moninpeli verkossa
 
 Tarvitset oman yhteensopivan Nollaysi-palvelimen. Valitse Moninpeli ja anna palvelimen osoite. Selain avaa sen erikseen. Palvelin ja sen tiedostot eivät sisälly tähän julkaisuun.
