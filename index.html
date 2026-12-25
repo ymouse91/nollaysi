@@ -1,4 +1,4 @@
-<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101523"><meta name="apple-mobile-web-app-title" content="Nollaysi"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><title>Nollaysi v1.6</title>
+<!doctype html><html lang="fi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101523"><meta name="apple-mobile-web-app-title" content="Nollaysi"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="referrer" content="no-referrer"><title>Nollaysi v1.6.1</title>
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="180.png"><link rel="icon" href="192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 30% 35%,#1d2841,transparent 65%),#101523;color:#f5f7ff;font:16px system-ui,sans-serif;min-height:100vh;padding: max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));user-select:none}main{max-width:980px;margin:auto}header,.row,section,nav,.stats{display:flex;align-items:center;gap:12px}header,.row{justify-content:space-between}header{border-bottom:1px solid #ffffff19;padding:10px 0 23px;margin-bottom:32px}h1{font-size:30px;letter-spacing:-1.5px;display:flex;align-items:center;gap:9px;margin:0}svg{vertical-align:middle}button{font:inherit;font-weight:650;color:inherit;background:#283248;border:1px solid #ffffff14;border-radius:13px;cursor:pointer;min-height:46px;touch-action:manipulation;padding:0 12px}button:hover{filter:brightness(1.16)}button:disabled{opacity:.42;cursor:default}button:active{transform:translateY(1px)}.stats{gap:36px}.stats div{font-weight:750;font-size:23px;line-height:1.3;font-variant-numeric:tabular-nums}small,label{display:block;color:#aab8d2;font-size:12px;text-transform:uppercase;font-weight:700;letter-spacing:1.4px}.mint{color:#69f1ce}section{gap:36px}article{flex:1;min-width:0}canvas{display:block;width:100%;touch-action:none}#board{border-radius:4%;box-shadow:0 18px 40px #06091050;cursor:crosshair}aside{width:326px}#cards{display:flex;gap:9px;margin:16px 0}#cards button{flex:1;min-width:0;position:relative;padding:6px;border:2px solid transparent;background:#212b40}#cards .chosen{border-color:#69f1ce;background:#233b46}#cards span{font-size:13px;color:#d4deef;display:block;margin:4px}nav button{flex:auto;font-size:14px;padding:0 6px}#hint{width:100%;background:#69f1ce;color:#0a302d;font-size:18px;height:54px}#info{font-size:15px;line-height:1.4;min-height:65px;display:flex;align-items:center;color:#c3cee2}.legend{border-top:1px solid #ffffff19;margin-top:26px;padding-top:18px;line-height:1.9;font-size:14px;color:#bac7df}.gold{color:#ffcf64}dialog{border:1px solid #435069;border-radius:22px;background:#1a253a;color:white;max-width:min(420px,94vw);padding:24px;line-height:1.5}dialog::backdrop{background:#070b17c9}h2{margin:0}dialog p{color:#d2dcee}dialog button{margin:4px}#help{border-radius:50%;width:46px;font-size:21px}
@@ -89,7 +89,7 @@
 .player span{overflow-wrap:anywhere;min-width:0}
 @media(orientation:landscape) and (max-height:550px){#review:not([hidden]){margin-bottom:3px}#review button{min-height:36px}#chooseBoard{height:36px}}
 </style>
-<main><header><h1><i></i>Nollaysi<span class="version">v1.6</span></h1><div class="stats"><div><small>Vuoro</small><b id="turn"></b></div><div class="mint"><small>Pisteet</small><b id="score"></b></div><div id="bestBox"><small>Ennätys</small><b id="best"></b></div></div><button id="network">Moninpeli</button><button id="help" aria-label="Ohjeet">?</button></header>
+<main><header><h1><i></i>Nollaysi<span class="version">v1.6.1</span></h1><div class="stats"><div><small>Vuoro</small><b id="turn"></b></div><div class="mint"><small>Pisteet</small><b id="score"></b></div><div id="bestBox"><small>Ennätys</small><b id="best"></b></div></div><button id="network">Moninpeli</button><button id="help" aria-label="Ohjeet">?</button></header>
 <section><article><canvas id="board" width="1200" height="1200" aria-label="Pelilauta"></canvas></article>
 <aside><div id="review" hidden><button id="prevBoard" aria-label="Edellinen lauta">←</button><select id="chooseBoard" aria-label="Pelaajan lauta"></select><button id="nextBoard" aria-label="Seuraava lauta">→</button></div><div id="layers" role="group" aria-label="Korosta kerrosta"></div><div id="piece"><div><small>Nostettu</small><div class="num" id="num"></div><div id="badge"></div></div><canvas id="current" width="280" height="280"></canvas><div><button id="settings">Asetukset</button></div></div>
 <nav><button id="rotate">↻ Kierrä</button><button id="tip">Vihje</button><button id="clear">Peru valinta</button></nav>
@@ -272,14 +272,6 @@ function tile(ctx,k,r,x,y,s,ghost=false,h=0){
 
  ctx.save();ctx.translate(x,y);ctx.scale(s,s)
  let a=shape(k,r)
- if(h>0){
-  ctx.save()
-  ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=s*.18
-  ctx.shadowOffsetY=s*(.11+.025*Math.min(4,h));ctx.shadowOffsetX=s*.06
-  ctx.fillStyle='#080d1b';ctx.beginPath()
-  for(let [u,v] of a)ctx.rect(u,v,1,1)
-  ctx.fill();ctx.restore()
- }
  ctx.fillStyle=colors[k];ctx.strokeStyle='#ffffff35';ctx.lineWidth=.024
  for(let [u,v] of a){ctx.fillRect(u,v,1.005,1.005);ctx.strokeRect(u,v,1,1)}
  ctx.beginPath()
@@ -318,7 +310,31 @@ function background(){
  for(let i=0;i<size;i++)for(let j=0;j<size;j++){c.beginPath();c.roundRect(i*s+1.5,j*s+1.5,s-3,s-3,s*.12);c.fill()}
  let sorted=displayMoves.map((m,i)=>({...m,i})).sort((a,b)=>a.h-b.h)
  function paint(m){tile(c,m.n,m.r,(m.x-x)*s,(m.y-y)*s,s,false,m.h)}
- for(let m of sorted)paint(m)
+ // Cast one shadow per level, clipped to exposed lower tiles.
+ const exposed=new Path2D()
+ for(const m of sorted){
+  if(m.h)continue
+  for(const [u,v] of shape(m.n,m.r))
+   exposed.rect((m.x+u-x)*s,(m.y+v-y)*s,s,s)
+ }
+ for(let h=0;h<=level;h++){
+  const layer=sorted.filter(m=>m.h===h)
+  if(h>0){
+   const outline=new Path2D()
+   for(const m of layer)for(const [u,v] of shape(m.n,m.r))
+    outline.rect((m.x+u-x)*s,(m.y+v-y)*s,s,s)
+   c.save()
+   c.clip(exposed)
+   c.shadowColor='rgba(0,0,0,.9)'
+   c.shadowBlur=s*.18
+   c.shadowOffsetY=s*(.11+.025*Math.min(4,h))
+   c.shadowOffsetX=s*.06
+   c.fillStyle='#080d1b'
+   c.fill(outline)
+   c.restore()
+  }
+  for(const m of layer)paint(m)
+ }
  if(cut!==null){
   c.fillStyle='#080f22c4';c.fillRect(0,0,1200,1200)
   for(let m of sorted)if(m.h===cut)paint(m)
